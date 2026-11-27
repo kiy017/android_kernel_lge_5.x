@@ -10,6 +10,8 @@
 
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/pinctrl/qcom,pmic-gpio.h>
 #include <dt-bindings/iio/qcom,spmi-vadc.h>
 #include <dt-bindings/iio/qti_power_supply_iio.h>
 
@@ -340,7 +342,11 @@
 		      <&pm8150b_fg PSY_IIO_CHARGE_COUNTER>,
 		      <&pm8150b_fg PSY_IIO_CYCLE_COUNT>,
 		      <&pm8150b_fg PSY_IIO_CHARGE_FULL_DESIGN>,
-		      <&pm8150b_fg PSY_IIO_TIME_TO_FULL_NOW>;
+		      <&pm8150b_fg PSY_IIO_TIME_TO_FULL_NOW>,
+		      <&smb1390_charger PSY_IIO_PARALLEL_OUTPUT_MODE>,
+		      <&smb1390_charger PSY_IIO_CP_ENABLE>,
+		      <&smb1390_charger PSY_IIO_CP_ILIM>,
+		      <&smb1390_charger PSY_IIO_CP_DIE_TEMP>;
 	io-channel-names = "usb_in_voltage",
 			   "usb_in_current",
 			   "sbux_res",
@@ -360,7 +366,24 @@
 			   "charge_counter",
 			   "cycle_count",
 			   "charge_full_design",
-			   "time_to_full_now";
+			   "time_to_full_now",
+			   "cp_parallel_output_mode",
+			   "cp_enable",
+			   "cp_ilim",
+			   "cp_die_temp";
+};
+
+&pm8150b_gpios {
+	smb_stat {
+		smb_stat_default: smb_stat_default {
+			pins = "gpio6";
+			function = "normal";
+			input-enable;
+			bias-pull-up;
+			qcom,pull-up-strength = <PMIC_GPIO_PULL_UP_30>;
+			power-source = <0>;
+		};
+	};
 };
 
 /*
@@ -381,6 +404,78 @@
 		status = "ok";
 		reg = <0x59>;
 		dongwoon,vpwr-on = <0>;
+	};
+
+	/*
+	 * SMB1390 charge pump (all timelm variants, LG kona-timelm_common-pm.dtsi;
+	 * the slave @18 is disabled there).  It stays off until userspace writes
+	 * cp_enable (USER_VOTER); smb5 only enables it for PPS/HVDCP3 sources.
+	 */
+	smb1390: qcom,smb1390@10 {
+		compatible = "qcom,i2c-pmic";
+		reg = <0x10>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		interrupt-parent = <&spmi_bus>;
+		interrupts = <0x2 0xc5 0x0 IRQ_TYPE_LEVEL_LOW>;
+		interrupt_names = "smb1390";
+		interrupt-controller;
+		#interrupt-cells = <3>;
+		qcom,periph-map = <0x10>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&smb_stat_default>;
+		status = "ok";
+
+		smb1390_revid: qcom,revid@100 {
+			compatible = "qcom,qpnp-revid";
+			reg = <0x100>;
+		};
+
+		smb1390_charger: qcom,charge_pump {
+			compatible = "qcom,smb1390-charger-psy";
+			qcom,pmic-revid = <&smb1390_revid>;
+			interrupt-parent = <&smb1390>;
+			#io-channel-cells = <1>;
+			io-channels = <&pm8150b_vadc ADC5_AMUX_THM2>,
+				      <&pm8150b_charger PSY_IIO_AICL_DONE>,
+				      <&pm8150b_charger PSY_IIO_ADAPTER_CC_MODE>,
+				      <&pm8150b_charger PSY_IIO_PD_CURRENT_MAX>,
+				      <&pm8150b_charger PSY_IIO_USB_INPUT_CURRENT_SETTLED>,
+				      <&pm8150b_charger PSY_IIO_SMB_EN_MODE>,
+				      <&pm8150b_charger PSY_IIO_SMB_EN_REASON>;
+			io-channel-names = "cp_die_temp",
+					   "aicl_done",
+					   "adapter_cc_mode",
+					   "pd_current_max",
+					   "input_current_settled",
+					   "smb_en_mode",
+					   "smb_en_reason";
+			qcom,min-ilim-ua = <600000>;
+			qcom,max-temp-alarm-degc = <105>;
+			qcom,max-cutoff-soc = <85>;
+			qcom,parallel-input-mode = <1>;		/* USBIN_USBIN */
+			qcom,parallel-output-mode = <2>;	/* VBAT */
+			status = "ok";
+
+			qcom,core {
+				interrupts = <0x10 0x0 IRQ_TYPE_EDGE_BOTH>,
+					     <0x10 0x1 IRQ_TYPE_EDGE_BOTH>,
+					     <0x10 0x2 IRQ_TYPE_EDGE_BOTH>,
+					     <0x10 0x3 IRQ_TYPE_EDGE_BOTH>,
+					     <0x10 0x4 IRQ_TYPE_EDGE_BOTH>,
+					     <0x10 0x5 IRQ_TYPE_EDGE_RISING>,
+					     <0x10 0x6 IRQ_TYPE_EDGE_RISING>,
+					     <0x10 0x7 IRQ_TYPE_EDGE_RISING>;
+				interrupt-names = "switcher-off-window",
+						  "switcher-off-fault",
+						  "tsd-fault",
+						  "irev-fault",
+						  "vph-ov-hard",
+						  "vph-ov-soft",
+						  "ilim",
+						  "temp-alarm";
+			};
+		};
 	};
 };
 
