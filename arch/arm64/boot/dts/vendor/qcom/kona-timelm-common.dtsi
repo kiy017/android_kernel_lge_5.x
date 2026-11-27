@@ -312,6 +312,7 @@
 	qcom,step-charging-enable;
 	qcom,auto-recharge-soc = <98>;
 	qcom,otg-cl-ua = <2000000>;
+	qcom,sec-charger-config = <1>;	/* SMB1390 charge pump */
 	qcom,wd-bark-time-secs = <16>;
 
 	/*
