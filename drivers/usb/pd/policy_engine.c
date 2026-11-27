@@ -4331,8 +4331,14 @@ static ssize_t rdo_h_show(struct device *dev, struct device_attribute *attr,
 {
 	struct usbpd *pd = dev_get_drvdata(dev);
 	int pos = PD_RDO_OBJ_POS(pd->rdo);
-	int type = PD_SRC_PDO_TYPE(pd->received_pdos[pos - 1]);
+	int type;
 	int len;
+
+	/* No request sent since boot: rdo is 0 and pos - 1 would index -1 */
+	if (!pos)
+		return -ENODATA;
+
+	type = PD_SRC_PDO_TYPE(pd->received_pdos[pos - 1]);
 
 	len = scnprintf(buf, PAGE_SIZE, "Request Data Object\n"
 			"\tObj Pos:%d\n"
