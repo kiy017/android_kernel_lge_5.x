@@ -319,9 +319,8 @@
 	 * properties through the charger node (smblib_qg_ext_iio_chan[]),
 	 * so every one of these names must resolve or the whole list is
 	 * rejected and smblib_get_prop_batt_capacity() keeps returning
-	 * -ENODEV.  "mid_voltage" (ADC5_MID_CHG_DIV6) is deliberately
-	 * absent: pm8150b.dtsi does not define that vadc channel and
-	 * smblib_read_mid_voltage_chan() handles a NULL mid_chan.
+	 * -ENODEV.  "mid_voltage" is the PM8150B VBUS reading (usb
+	 * voltage_now); its vadc channel is added below as on stock.
 	 */
 	io-channels = <&pm8150b_vadc ADC5_USB_IN_V_16>,
 		      <&pm8150b_vadc ADC5_USB_IN_I>,
@@ -346,7 +345,8 @@
 		      <&smb1390_charger PSY_IIO_PARALLEL_OUTPUT_MODE>,
 		      <&smb1390_charger PSY_IIO_CP_ENABLE>,
 		      <&smb1390_charger PSY_IIO_CP_ILIM>,
-		      <&smb1390_charger PSY_IIO_CP_DIE_TEMP>;
+		      <&smb1390_charger PSY_IIO_CP_DIE_TEMP>,
+		      <&pm8150b_vadc ADC5_MID_CHG_DIV6>;
 	io-channel-names = "usb_in_voltage",
 			   "usb_in_current",
 			   "sbux_res",
@@ -370,7 +370,16 @@
 			   "cp_parallel_output_mode",
 			   "cp_enable",
 			   "cp_ilim",
-			   "cp_die_temp";
+			   "cp_die_temp",
+			   "mid_voltage";
+};
+
+&pm8150b_vadc {
+	mid_chg_div6@1e {
+		reg = <ADC5_MID_CHG_DIV6>;
+		label = "chg_mid";
+		qcom,pre-scaling = <1 6>;
+	};
 };
 
 &pm8150b_gpios {
