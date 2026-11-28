@@ -1177,18 +1177,6 @@ static int adsp_probe(struct platform_device *pdev)
 	}
 
 	rproc->recovery_disabled = true;
-	/*
-	 * timelm: nothing in the 4.19-era vendor userspace can enable SSR: its
-	 * init only starts ssr_setup, which is not on the vendor partition and
-	 * targets /sys/bus/msm_subsys.  Without recovery a crashed remote
-	 * panics the AP.  Let the DT opt a remote in; the sysfs recovery knob
-	 * still works.  There is no ramdump collector, so skip the coredump.
-	 */
-	if (of_property_read_bool(pdev->dev.of_node, "qcom,recovery-enabled")) {
-		rproc->recovery_disabled = false;
-		rproc->dump_conf = RPROC_COREDUMP_DISABLED;
-		dev_info(&pdev->dev, "timelm: recovery enabled, coredump off\n");
-	}
 	rproc->auto_boot = desc->auto_boot;
 	if (desc->uses_elf64)
 		rproc_coredump_set_elf_info(rproc, ELFCLASS64, EM_NONE);

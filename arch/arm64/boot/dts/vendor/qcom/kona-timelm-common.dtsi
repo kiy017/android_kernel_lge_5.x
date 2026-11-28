@@ -46,14 +46,6 @@
 };
 
 /*
- * Restart a crashed SLPI instead of panicking the AP (qcom_q6v5_pas.c).  It
- * still crashes on boot (SEE processing time limit) and comes back in ~200 ms.
- */
-&slpi_pas {
-	qcom,recovery-enabled;
-};
-
-/*
  * Board carve-outs not present in the generic kona base: the continuous
  * splash / display ramdump buffers and the persistent ramoops store.
  * Addresses match the live V60 DT.
@@ -909,11 +901,6 @@
  * qcom,adsp-notify node the 5.15 audio_notifier binds to.  Codec/LPI/sound
  * children of q6core come in later stages.
  */
-/* Restart a crashed ADSP instead of panicking the AP (qcom_q6v5_pas.c). */
-&adsp_pas {
-	qcom,recovery-enabled;
-};
-
 &soc {
 	adsp_notify: qcom,msm-adsp-notify {
 		compatible = "qcom,adsp-notify";
