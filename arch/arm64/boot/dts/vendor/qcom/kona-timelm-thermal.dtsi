@@ -15,7 +15,7 @@
  * to that number.  A sensor binds to the first zone that references it
  * (thermal_of.c), so every channel feeds exactly one zone.
  *
- * Zone names, governor and the single 125 C placeholder trip are stock.
+ * Zone names and the single 125 C placeholder trip are stock.
  * skin_therm is a board thermistor that reads several degrees above the
  * case, so it is not a skin temperature.  As on stock, the case temperature
  * is the virtual sensor "vts-virt-therm" (LG lge_virtual_sensor.c, sub6
@@ -142,7 +142,6 @@
 	skin-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
-		thermal-governor = "user_space";
 		thermal-sensors = <&pm8150_adc_tm 0>;
 
 		trips {
@@ -157,7 +156,6 @@
 	vts-virt-therm {
 		polling-delay-passive = <0>;
 		polling-delay = <2000>;
-		thermal-governor = "user_space";
 		thermal-sensors = <&vts_sensor 0>;
 
 		trips {
@@ -178,7 +176,6 @@
 	quiet-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
-		thermal-governor = "user_space";
 		thermal-sensors = <&pm8150_adc_tm 1>;
 
 		trips {
@@ -193,7 +190,6 @@
 	qtm-n-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
-		thermal-governor = "user_space";
 		thermal-sensors = <&pm8150b_adc_tm 0>;
 
 		trips {
@@ -208,7 +204,6 @@
 	qtm-e-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
-		thermal-governor = "user_space";
 		thermal-sensors = <&pm8150b_adc_tm 1>;
 
 		trips {
@@ -223,7 +218,6 @@
 	qtm-w-therm-usr {
 		polling-delay-passive = <0>;
 		polling-delay = <0>;
-		thermal-governor = "user_space";
 		thermal-sensors = <&pm8150l_adc_tm 0>;
 
 		trips {
